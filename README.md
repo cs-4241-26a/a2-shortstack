@@ -1,3 +1,4 @@
+Jonathan Tran
 Assignment 2 - Short Stack: Basic Two-tier Web Application using HTML/CSS/JS and Node.js  
 
 ## Your Web Application
