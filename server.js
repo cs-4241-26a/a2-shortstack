@@ -1,74 +1,147 @@
-const http = require( 'http' ),
-      fs   = require( 'fs' ),
-      // IMPORTANT: you must run `npm install` in the directory for this assignment
-      // to install the mime library if you're testing this on your local machine.
-      // On Render, make sure `npm install` is your build command.
-      mime = require( 'mime' ),
-      dir  = 'public/',
-      port = 3000
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const { URL } = require('url');
 
-const appdata = [
-  { 'model': 'toyota', 'year': 1999, 'mpg': 23 },
-  { 'model': 'honda', 'year': 2004, 'mpg': 30 },
-  { 'model': 'ford', 'year': 1987, 'mpg': 14} 
-]
+// In-memory dataset (3+ fields + 1 derived)
+let todos = [];
 
-const server = http.createServer( function( request,response ) {
-  if( request.method === 'GET' ) {
-    handleGet( request, response )    
-  }else if( request.method === 'POST' ){
-    handlePost( request, response ) 
+let nextId = 4;
+
+/**
+ * high   -> 1 day
+ * medium -> 3 days
+ * low    -> 7 days
+ */
+function computeDeadline(creationDate, priority) {
+  const date = new Date(creationDate);
+  let daysToAdd = 3; // medium as default
+
+  if (priority === 'high') daysToAdd = 1;
+  else if (priority === 'low') daysToAdd = 7;
+
+  date.setDate(date.getDate() + daysToAdd);
+  return date.toISOString().slice(0, 10); // YYYY-MM-DD
+}
+
+const PUBLIC_DIR = path.join(__dirname, 'public');
+
+const MIME_TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.css':  'text/css; charset=utf-8',
+  '.js':   'application/javascript; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.png':  'image/png',
+  '.jpg':  'image/jpeg',
+  '.svg':  'image/svg+xml'
+};
+
+function sendJSON(res, status, data) {
+  res.writeHead(status, {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Access-Control-Allow-Origin': '*'
+  });
+  res.end(JSON.stringify(data));
+}
+
+function serveStatic(req, res, filePath) {
+  fs.readFile(filePath, (err, data) => {
+    if (err) {
+      res.writeHead(404, { 'Content-Type': 'text/plain' });
+      res.end('404 Not Found');
+      return;
+    }
+    const ext = path.extname(filePath).toLowerCase();
+    const contentType = MIME_TYPES[ext] || 'application/octet-stream';
+    res.writeHead(200, { 'Content-Type': contentType });
+    res.end(data);
+  });
+}
+
+const server = http.createServer((req, res) => {
+  const parsedUrl = new URL(req.url, `http://${req.headers.host}`);
+  const pathname = parsedUrl.pathname;
+
+  // GET all todos
+  if (req.method === 'GET' && pathname === '/api/todos') {
+    return sendJSON(res, 200, todos);
   }
-})
 
-const handleGet = function( request, response ) {
-  const filename = dir + request.url.slice( 1 ) 
+  // POST new todo
+  if (req.method === 'POST' && pathname === '/api/todos') {
+    let body = '';
+    req.on('data', chunk => { body += chunk; });
+    req.on('end', () => {
+      try {
+        const incoming = JSON.parse(body);
 
-  if( request.url === '/' ) {
-    sendFile( response, 'public/index.html' )
-  }else{
-    sendFile( response, filename )
+        // validation for task
+        if (!incoming.task || !incoming.priority) {
+          return sendJSON(res, 400, { error: 'task and priority are required' });
+        }
+
+        const creation_date = incoming.creation_date || new Date().toISOString().slice(0, 10);
+
+        // field logic for deadline
+        const deadline = computeDeadline(creation_date, incoming.priority);
+
+        const newTodo = {
+          id: nextId++,
+          task: incoming.task.trim(),
+          priority: incoming.priority,
+          creation_date,
+          deadline
+        };
+
+        todos.push(newTodo);
+        sendJSON(res, 201, newTodo);
+      } catch (e) {
+        sendJSON(res, 400, { error: 'Invalid JSON' });
+      }
+    });
+    return;
   }
-}
 
-const handlePost = function( request, response ) {
-  let dataString = ''
+  // DELETE a todo
+  if (req.method === 'DELETE' && pathname.startsWith('/api/todos/')) {
+    const id = parseInt(pathname.split('/').pop(), 10);
+    const index = todos.findIndex(t => t.id === id);
+    if (index === -1) {
+      return sendJSON(res, 404, { error: 'Todo not found' });
+    }
+    const removed = todos.splice(index, 1)[0];
+    return sendJSON(res, 200, removed);
+  }
 
-  request.on( 'data', function( data ) {
-      dataString += data 
-  })
+  // CORS access
+  if (req.method === 'OPTIONS') {
+    res.writeHead(204, {
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type'
+    });
+    res.end();
+    return;
+  }
 
-  request.on( 'end', function() {
-    console.log( JSON.parse( dataString ) )
-    // ... do something with the data here!!!
+  // static files
+  let filePath = pathname === '/' ? '/index.html' : pathname;
+  filePath = path.join(PUBLIC_DIR, filePath);
 
-    response.writeHead( 200, "OK", {'Content-Type': 'text/plain' })
+  // prevent path traversal
+  if (!filePath.startsWith(PUBLIC_DIR)) {
+    res.writeHead(403);
+    res.end('Forbidden');
+    return;
+  }
 
-    // change this to incorporate data
-    response.end('test')
-  })
-}
+  serveStatic(req, res, filePath);
+});
 
-const sendFile = function( response, filename ) {
-   const type = mime.getType( filename ) 
 
-   fs.readFile( filename, function( err, content ) {
-
-     // if the error = null, then we've loaded the file successfully
-     if( err === null ) {
-
-       // status code: https://httpstatuses.com
-       response.writeHeader( 200, { 'Content-Type': type })
-       response.end( content )
-
-     }else{
-
-       // file not found, error code 404
-       response.writeHeader( 404 )
-       response.end( '404 Error: File Not Found' )
-
-     }
-   })
-}
-
-server.listen( process.env.PORT || port )
+// port for local hosting
+const PORT = process.env.PORT || 3000;
+server.listen(PORT, () => {
+  console.log(`Todo server running at http://localhost:${PORT}`);
+  console.log('Open http://localhost:3000 in your browser');
+});

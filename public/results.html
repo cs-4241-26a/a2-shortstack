@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Todo List - All Results</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header id="main-header">
+    <h1>The Todo List, Definitive Edition</h1>
+    <nav>
+      <a href="index.html" class="nav-link">Home / Add</a>
+      <a href="results.html" class="nav-link active">View All Tasks</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section id="results-section" class="card">
+      <div class="results-header">
+        <h2>All Tasks</h2>
+        <button id="refresh-btn" class="btn btn-secondary">Refresh</button>
+      </div>
+
+      <p class="hint">This table shows every task created, including the calculated deadline for each task.</p>
+
+      <!--Results table-->
+      <div class="table-wrapper">
+        <table id="todos-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Task</th>
+              <th>Priority</th>
+              <th>Created</th>
+              <th>Deadline</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="todos-body">
+          </tbody>
+        </table>
+      </div>
+
+      <p id="empty-message" class="empty" hidden>No tasks yet. <a href="index.html">Add one</a>.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>We have scammed you out of 200 U.S. dollars. I bet you didn't notice that.</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

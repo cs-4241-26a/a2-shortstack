@@ -1,18 +1,69 @@
-<!doctype html>
-<html lang='en'>
-  <head>
-    <title>CS4241 Assignment 2</title>
-    <meta charset='utf-8' />
-    <script src='js/main.js'></script>
-    <link rel='stylesheet' href='css/main.css' />
-    
-    <!-- get rid of favicon error -->
-    <link rel='icon' href='data:;base64,iVBORw0KGgo=' />
-  </head>
-  <body>
-    <form>
-      <input type='text' id='yourname' value='your name here'>
-      <button>submit</button>
-    </form>
-  </body>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Todo List - Home</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header id="main-header">
+    <h1>The Todo List, Definitive Edition</h1>
+    <nav>
+      <a href="index.html" class="nav-link active">Home / Add</a>
+      <a href="results.html" class="nav-link">View All Tasks</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section id="form-section" class="card">
+      <h2>Add a New Task</h2>
+      <p class="hint">A deadline based on priority and creation date will be automatically calculated.</p>
+
+      <!--HTML Form-->
+      <form id="todo-form" action="/api/todos" method="post">
+        <div class="form-group">
+          <label for="task">Task description</label>
+          <input type="text" id="task" name="task" required
+                 placeholder="What needs to be done?" maxlength="120">
+        </div>
+
+        <div class="form-group">
+          <label for="priority">Priority</label>
+          <select id="priority" name="priority" required>
+            <option value="">— choose —</option>
+            <option value="high">High (due in 1 day)</option>
+            <option value="medium" selected>Medium (due in 3 days)</option>
+            <option value="low">Low (due in 7 days)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="creation_date">Creation date</label>
+          <input type="date" id="creation_date" name="creation_date">
+        </div>
+
+        <button type="submit" class="btn btn-primary">Add Task</button>
+      </form>
+
+      <div id="form-message" class="message" hidden></div>
+    </section>
+
+    <section id="quick-preview" class="card">
+      <h2>Quick Preview (latest 3)</h2>
+      <div id="preview-list" class="todo-list">
+      </div>
+      <p class="link-more"><a href="results.html">See full list -></a></p>
+    </section>
+  </main>
+
+  <footer>
+    <p>For every 60 seconds in Romania, a minute passes.</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
 </html>
