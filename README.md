@@ -1,5 +1,5 @@
+## Assignment 2 - Short Stack: Basic Two-tier Web Application using HTML/CSS/JS and Node.js  
 Jonathan Tran
-Assignment 2 - Short Stack: Basic Two-tier Web Application using HTML/CSS/JS and Node.js  
 
 ## Your Web Application
 This application project is a task manager (or a todo list). This manager allows for tasks to be created with 3 attributes: the task itself, a priority ranking for the task (high, medium, low), and a deadline for the task. Previously made tasks can be deleted from the system if needed.
